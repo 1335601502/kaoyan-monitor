@@ -1,0 +1,89 @@
+name: 考研政策监测
+
+on:
+  schedule:
+    # GitHub Actions 的 cron 使用 UTC。
+    # 每小时 :07 和 :37 各跑一次，即北京时间每 30 分钟。
+    - cron: "7,37 * * * *"
+    # 每周一 UTC 03:17（北京时间 11:17）额外跑一次，用来提交保活文件。
+    # 公开仓库连续 60 天没有提交时，GitHub 会自动停用定时工作流。
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      test_push:
+        description: "发送一条微信测试消息（不会处理网页）"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: kaoyan-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 测试微信推送
+        if: github.event_name == 'workflow_dispatch' && inputs.test_push == true
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: python scripts/test_pushplus.py
+
+      - name: 抓取并比对
+        id: check
+        run: python scripts/ky_monitor.py
+
+      - name: 推送到微信
+        if: steps.check.outputs.changed == 'true'
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          ISSUE_TITLE: ${{ steps.check.outputs.issue_title }}
+          BODY_FILE: ${{ steps.check.outputs.body_file }}
+        run: python scripts/push_wechat.py
+
+      - name: 创建 Issue（备份记录）
+        if: steps.check.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ steps.check.outputs.issue_title }}
+          BODY_FILE: ${{ steps.check.outputs.body_file }}
+        run: |
+          gh issue create \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$ISSUE_TITLE" \
+            --body-file "$BODY_FILE"
+
+      - name: 保活（每周一次）
+        if: github.event_name == 'schedule' && github.event.schedule == '17 3 * * 1'
+        run: |
+          date -u +"heartbeat %Y-%m-%dT%H:%M:%SZ" > state/heartbeat.txt
+
+      - name: 提交状态
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state
+          if git diff --cached --quiet; then
+            echo "没有状态变化"
+            exit 0
+          fi
+          git commit -m "chore: update kaoyan monitor state"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

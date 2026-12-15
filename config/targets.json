@@ -1,0 +1,61 @@
+{
+  "targets": [
+    {
+      "name": "jybzc",
+      "label": "研招网·教育部政策",
+      "url": "https://yz.chsi.com.cn/kyzx/jybzc/",
+      "link_regex": "/kyzx/jybzc/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "zcdh",
+      "label": "研招网·国家政策",
+      "url": "https://yz.chsi.com.cn/kyzx/zcdh/",
+      "link_regex": "/kyzx/zcdh/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "kydt",
+      "label": "研招网·考研动态",
+      "url": "https://yz.chsi.com.cn/kyzx/kydt/",
+      "link_regex": "/kyzx/kydt/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "zsjz",
+      "label": "研招网·招生简章",
+      "url": "https://yz.chsi.com.cn/kyzx/zsjz/",
+      "link_regex": "/kyzx/zsjz/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "yxzc",
+      "label": "研招网·院校政策",
+      "url": "https://yz.chsi.com.cn/kyzx/yxzc/",
+      "link_regex": "/kyzx/yxzc/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "tjxx",
+      "label": "研招网·调剂信息",
+      "url": "https://yz.chsi.com.cn/kyzx/tjxx/",
+      "link_regex": "/kyzx/tjxx/\\d{6}/\\d{8}/\\d+\\.html",
+      "enabled": true
+    },
+    {
+      "name": "neea",
+      "label": "教育部教育考试院·研考动态",
+      "url": "https://yankao.neea.edu.cn/html1/category/1507/2005-1.htm",
+      "link_regex": "/html1/report/\\d+/\\d+-1\\.htm",
+      "enabled": true
+    },
+    {
+      "name": "moe_edu_docs",
+      "label": "教育部文件（研究生相关）",
+      "url": "http://www.moe.gov.cn/was5/web/search?channelid=239993",
+      "link_regex": "https?://www\\.moe\\.gov\\.cn/srcsite/.+\\.html",
+      "title_filter": "硕士|研究生|研考",
+      "enabled": true
+    }
+  ]
+}
