@@ -46,6 +46,7 @@ jobs:
         run: python scripts/test_pushplus.py
 
       - name: 抓取并比对
+        if: github.event_name != 'workflow_dispatch' || inputs.test_push != true
         id: check
         run: python scripts/ky_monitor.py
 
@@ -76,6 +77,7 @@ jobs:
           date -u +"heartbeat %Y-%m-%dT%H:%M:%SZ" > state/heartbeat.txt
 
       - name: 提交状态
+        if: github.event_name != 'workflow_dispatch' || inputs.test_push != true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

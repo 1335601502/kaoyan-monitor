@@ -59,7 +59,7 @@
    - 在 PushPlus 页面复制 `token`；
    - 回到仓库 **Settings → Secrets and variables → Actions → New repository secret**，名称填 `PUSHPLUS_TOKEN`，值填刚复制的 token。
 6. 打开 **Actions** 页，选择“考研政策监测”，点 **Run workflow**：
-   - 先勾选 **发送一条微信测试消息**，运行一次，微信应收到测试消息；
+   - 先勾选 **发送一条微信测试消息**，运行一次，微信应收到测试消息；测试模式不会抓取网页，也不会改动状态；
    - 再取消勾选运行一次，建立初始基线。
 7. 以后保持默认的定时任务即可。
 
@@ -138,7 +138,9 @@
 python scripts/ky_monitor.py
 ```
 
-第一次运行会生成 `state/state.json`，输出“新增 0 条”；再运行一次应输出“新增 0 条”。如果想测试告警流程，可以手动删除 `state/state.json` 后运行，或者在配置里临时加一个会返回新内容的测试源。
+第一次运行会生成 `state/state.json`，输出“新增 0 条”；再运行一次应输出“新增 0 条”。
+
+> 不要在本地直接运行 `scripts/ky_monitor.py` 来测试告警：它只会更新状态文件，不会发送微信，还可能让云端误以为这些内容已经推送过。测试微信请用 Actions 里的“发送一条微信测试消息”勾选项；不要手动删除 `state/state.json`，删除会重建基线并可能漏报。
 
 测试微信推送（不要把 token 写进文件或提交到仓库）：
 
