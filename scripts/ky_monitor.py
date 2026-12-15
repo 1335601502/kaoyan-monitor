@@ -123,8 +123,13 @@ def fetch(url: str) -> str:
     raise RuntimeError(str(last_error))
 
 
-def extract_items(html: str, base_url: str, target: dict) -> list[dict]:
-    """按配置的正则从页面中提取条目。"""
+def extract_items(html: str, base_url: str, target: dict) -> tuple[list[dict], int]:
+    """按配置的正则从页面中提取条目。
+
+    返回 (匹配标题过滤后的条目, 链接正则命中的候选数)。
+    候选数为 0 通常意味着页面改版；候选数大于 0 但结果为空，
+    则说明当前页面没有符合 title_filter 的文章，是正常的空状态。
+    """
     parser = LinkCollector()
     parser.feed(html)
 
@@ -135,6 +140,7 @@ def extract_items(html: str, base_url: str, target: dict) -> list[dict]:
 
     items: list[dict] = []
     seen: set[str] = set()
+    candidate_count = 0
 
     for href, title, _text in parser.links:
         absolute_url = urllib.parse.urljoin(base_url, href)
@@ -142,6 +148,7 @@ def extract_items(html: str, base_url: str, target: dict) -> list[dict]:
             continue
         if not title:
             continue
+        candidate_count += 1
         if title_pattern is not None and not title_pattern.search(title):
             continue
         if absolute_url in seen:
@@ -152,7 +159,7 @@ def extract_items(html: str, base_url: str, target: dict) -> list[dict]:
         if len(items) >= MAX_ITEMS_PER_TARGET:
             break
 
-    return items
+    return items, candidate_count
 
 
 def load_state() -> dict:
@@ -206,23 +213,28 @@ def main() -> int:
             continue
 
         try:
-            items = extract_items(html, url, target)
+            items, candidate_count = extract_items(html, url, target)
         except Exception as exc:  # noqa: BLE001
             errors.append((label, f"解析失败：{exc}"))
             print(f"[error] {label} 解析失败: {exc}", file=sys.stderr)
             continue
 
-        if not items:
+        if not items and candidate_count == 0:
             errors.append((label, "解析到 0 条，可能页面结构变化"))
             print(f"[warn] {label} 解析到 0 条，保留旧状态", file=sys.stderr)
             continue
+
+        if not items:
+            print(f"[info] {label} 暂无可匹配 title_filter 的文章，记为有效的空状态")
 
         ok_count += 1
         previous = state_targets.get(name, {}).get("items", [])
         previous_urls = {item["url"] for item in previous}
 
         # 已有状态才开始比较；第一次见到该来源时只建立基线。
-        if name in state_targets and previous:
+        # 注意 previous 可能为空（上次没有符合过滤条件的文章），此时仍应比较，
+        # 否则该来源出现第一条匹配文章时会被误当成基线而漏报。
+        if name in state_targets:
             new_items = [item for item in items if item["url"] not in previous_urls]
             if new_items:
                 new_sections.append((label, new_items))
