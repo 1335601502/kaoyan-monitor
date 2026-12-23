@@ -499,7 +499,12 @@
       "url": "https://yz.chsi.com.cn/kyzx/kydt/"
     },
     "moe_edu_docs": {
-      "items": [],
+      "items": [
+        {
+          "title": "国务院学位委员会关于印发《博士硕士学位授予点合格评估办法》的通知",
+          "url": "http://www.moe.gov.cn/srcsite/A22/yjss_xwgl/moe_818/202612/t20261223_1463439.html"
+        }
+      ],
       "url": "http://www.moe.gov.cn/was5/web/search?channelid=239993"
     },
     "neea": {
